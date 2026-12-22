@@ -2,7 +2,7 @@
 
 부부·커플을 위한 라이프스타일 앱. 둘만의 공유 캘린더, 같이 쓰는 장보기 목록, 데이트 제안 **띵동!**, 기념일 D-day를 한 앱에서.
 
-- 앱: Expo (React Native) + expo-router + TypeScript
+- 앱: Expo SDK 58 (React Native 0.88) + expo-router + TypeScript
 - 백엔드: Firebase (Authentication, Firestore, Cloud Functions)
 - 푸시: Expo Push (Cloud Functions가 파트너에게 발송)
 - 디자인: 코지 크레용 (크림색 점무늬 바탕, 갈색 테두리와 밀린 그림자, 주아체)
@@ -32,7 +32,8 @@
 
 ```bash
 npm install                 # .npmrc의 legacy-peer-deps 설정이 함께 적용돼요
-npx expo install --fix      # Expo SDK에 맞게 패키지 버전 정리
+npx expo install --fix      # 나머지 패키지를 SDK 58에 맞는 버전으로 정리 (꼭 실행)
+npx expo-doctor@latest      # 버전이 다 맞는지 확인
 cp .env.example .env        # 4번에서 복사한 값 채우기
 ```
 
