@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "우리둘",
+    "slug": "uridul",
+    "scheme": "uridul",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF7EC",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.uridul"
+    },
+    "android": {
+      "package": "com.example.uridul",
+      "adaptiveIcon": { "backgroundColor": "#FFF7EC" }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-notifications", { "color": "#7A5037" }]
+    ],
+    "experiments": { "typedRoutes": false },
+    "extra": {
+      "eas": { "projectId": "" }
+    }
+  }
+}

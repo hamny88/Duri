@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMember(coupleId) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/couples/$(coupleId)).data.members;
+    }
+
+    // 내 프로필: 나만 읽고 씀. coupleId는 서버 함수만 바꿀 수 있어요.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.coupleId == null;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.coupleId == resource.data.coupleId;
+
+      // 생리 주기 기록: 본인만
+      match /cycles/{id} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // 초대 코드는 서버 함수만 다뤄요
+    match /invites/{code} {
+      allow read, write: if false;
+    }
+
+    match /couples/{coupleId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      // 멤버는 날짜·이름만 바꿀 수 있어요 (멤버 목록과 초대 코드는 서버 함수 전용)
+      allow update: if signedIn() && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['datingStart', 'weddingDate', 'names']);
+
+      match /events/{id} {
+        allow read: if isMember(coupleId)
+          && (resource.data.visibility == 'shared' || resource.data.authorId == request.auth.uid);
+        allow create: if isMember(coupleId) && request.resource.data.authorId == request.auth.uid
+          || isMember(coupleId) && request.resource.data.category == '데이트';
+        // 작성자는 수정·삭제, 파트너는 반응만
+        allow update: if isMember(coupleId) && (resource.data.authorId == request.auth.uid
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions']));
+        allow delete: if isMember(coupleId) && resource.data.authorId == request.auth.uid;
+      }
+
+      match /lists/{id} {
+        allow read, write: if isMember(coupleId);
+      }
+
+      match /items/{id} {
+        allow read, delete: if isMember(coupleId);
+        allow create: if isMember(coupleId) && request.resource.data.authorId == request.auth.uid;
+        allow update: if isMember(coupleId)
+          && request.resource.data.authorId == resource.data.authorId;
+      }
+
+      match /proposals/{id} {
+        allow read: if isMember(coupleId);
+        allow create: if isMember(coupleId) && request.resource.data.proposerId == request.auth.uid
+          && request.resource.data.options.size() >= 2 && request.resource.data.options.size() <= 4;
+        // 받은 사람만 고르거나 역제안할 수 있어요
+        allow update: if isMember(coupleId) && resource.data.proposerId != request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'chosenIndex']);
+      }
+
+      // 몰래 준비: hiddenFrom인 사람에게는 읽기 자체가 막혀요
+      match /anniversaries/{id} {
+        allow read: if isMember(coupleId) && resource.data.hiddenFrom != request.auth.uid;
+        allow create: if isMember(coupleId) && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.hiddenFrom is string;
+        allow update, delete: if isMember(coupleId) && resource.data.hiddenFrom != request.auth.uid;
+      }
+
+      // 생리 예정일 공유 문서: 본인만 쓰고, 커플은 읽기
+      match /cycleShare/{uid} {
+        allow read: if isMember(coupleId);
+        allow write: if isMember(coupleId) && request.auth.uid == uid;
+      }
+    }
+  }
+}
