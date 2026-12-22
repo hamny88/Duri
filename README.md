@@ -31,7 +31,7 @@
 ### 2. 앱 설정
 
 ```bash
-npm install
+npm install                 # .npmrc의 legacy-peer-deps 설정이 함께 적용돼요
 npx expo install --fix      # Expo SDK에 맞게 패키지 버전 정리
 cp .env.example .env        # 4번에서 복사한 값 채우기
 ```
