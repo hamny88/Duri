@@ -31,4 +31,4 @@ try {
 }
 export const auth = authInstance;
 export const db = getFirestore(app);
-export const functions = getFunctions(app, process.env.EXPO_PUBLIC_FUNCTIONS_REGION || 'asia-northeast3');
+export const functions = getFunctions(app, process.env.EXPO_PUBLIC_FUNCTIONS_REGION || 'us-central1');

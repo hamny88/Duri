@@ -24,7 +24,7 @@
 
 1. [Firebase 콘솔](https://console.firebase.google.com)에서 새 프로젝트를 만들어요.
 2. **Authentication → 로그인 방법**에서 **이메일/비밀번호**를 켜요.
-3. **Firestore Database**를 만들어요 (지역: `asia-northeast3` 서울 권장).
+3. **Firestore Database**를 만들어요. 위치는 `nam5 (미국)`을 기준으로 코드가 맞춰져 있어요 (함수 지역 `us-central1`). 다른 위치를 고르면 `functions/src/index.ts`의 `region`과 `.env`의 `EXPO_PUBLIC_FUNCTIONS_REGION`을 같은 지역으로 바꿔야 해요.
 4. **프로젝트 설정 → 내 앱 → 웹 앱 추가**를 누르고 나오는 설정값을 복사해요.
 5. Cloud Functions를 쓰려면 프로젝트를 **Blaze(종량제) 요금제**로 바꿔야 해요. 소규모 사용은 무료 한도 안에서 거의 비용이 들지 않아요.
 

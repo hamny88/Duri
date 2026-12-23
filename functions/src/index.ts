@@ -14,7 +14,9 @@ import * as logger from 'firebase-functions/logger';
 
 initializeApp();
 const db = getFirestore();
-setGlobalOptions({ region: 'asia-northeast3', maxInstances: 10 });
+// Firestore를 nam5(미국 멀티 리전)에 만들었으므로 함수도 짝이 되는 us-central1에 둬요.
+// Firestore 트리거는 데이터베이스와 같은 지역이어야 배포돼요.
+setGlobalOptions({ region: 'us-central1', maxInstances: 10 });
 
 const DEFAULT_TZ = 'Asia/Seoul';
 
