@@ -3,22 +3,41 @@
     "name": "우리둘",
     "slug": "uridul",
     "scheme": "uridul",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FFF7EC",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.example.uridul"
+      "bundleIdentifier": "com.hamny88.duri",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ko"
+      }
     },
     "android": {
-      "package": "com.example.uridul",
-      "adaptiveIcon": { "backgroundColor": "#FFF7EC" }
+      "package": "com.hamny88.duri",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFF7EC"
+      }
     },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-notifications", { "color": "#7A5037" }]
+      ["expo-notifications", { "color": "#7A5037" }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#FFF7EC"
+        }
+      ]
     ],
     "experiments": { "typedRoutes": false },
     "extra": {

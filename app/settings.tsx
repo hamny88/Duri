@@ -7,7 +7,7 @@ import { Heart, Icon } from '@/components/Doodles';
 import { DateField } from '@/components/DateField';
 import { db } from '@/lib/firebase';
 import { useCouple } from '@/lib/session';
-import { leaveCouple, signOut, updateProfile } from '@/lib/account';
+import { deleteAccount, leaveCouple, signOut, updateProfile } from '@/lib/account';
 import { addCycle, syncCycleShare, useMyCycles } from '@/lib/data';
 import { koreanDate, today } from '@/lib/dates';
 import { colors } from '@/theme';
@@ -61,6 +61,22 @@ export default function Settings() {
     ]);
   }
 
+  function confirmDelete() {
+    Alert.alert(
+      '회원 탈퇴',
+      `계정과 내 정보(프로필, 생리 기록)가 바로 삭제되고 되돌릴 수 없어요. ${partnerName}님과의 연결도 해제되고, 함께 쓰던 일정·장보기·기념일은 30일 뒤 완전히 삭제돼요. 탈퇴할까요?`,
+      [
+        { text: '취소' },
+        {
+          text: '탈퇴하기',
+          style: 'destructive',
+          onPress: () =>
+            deleteAccount().catch((e: any) => Alert.alert('탈퇴하지 못했어요', `잠시 후 다시 시도해 주세요.\n\n(${e?.code ?? 'unknown'})`)),
+        },
+      ],
+    );
+  }
+
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: -10 }}>
@@ -102,6 +118,9 @@ export default function Settings() {
       <PopButton label="로그아웃" tone="white" onPress={signOut} />
       <Pressable accessibilityRole="button" onPress={confirmLeave} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
         <Txt size={13} color={colors.sunday}>커플 연결 해제</Txt>
+      </Pressable>
+      <Pressable accessibilityRole="button" onPress={confirmDelete} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Txt size={13} color={colors.sub}>회원 탈퇴</Txt>
       </Pressable>
     </Screen>
   );

@@ -5,6 +5,7 @@
  * - 매시간: 띵동! 기한 만료, 사용자 현지 오전 9시에 기념일·회식·예정일 알림
  */
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -175,6 +176,50 @@ export const leaveCouple = onCall({ invoker: 'public' }, async (req) => {
   members.forEach((m) => batch.update(db.doc(`users/${m}`), { coupleId: null }));
   await batch.commit();
   return { ok: true };
+});
+
+/**
+ * 회원 탈퇴 (App Store 심사 기준: 앱 안에서 계정 삭제 가능해야 함)
+ * - 내 프로필, 생리 기록, 내가 만든 초대 코드를 지우고 로그인 계정도 삭제해요.
+ * - 커플이 연결돼 있었다면 연결을 해제하고, 공유 데이터는 30일 뒤 정리 대상이 돼요.
+ */
+export const deleteAccount = onCall({ invoker: 'public' }, async (req) => {
+  const uid = req.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', '로그인이 필요해요.');
+  const me = await getUser(uid);
+
+  if (me?.coupleId) {
+    const coupleRef = db.doc(`couples/${me.coupleId}`);
+    const members = await membersOf(me.coupleId);
+    const batch = db.batch();
+    batch.update(coupleRef, {
+      members: [],
+      formerMembers: members,
+      dissolvedAt: FieldValue.serverTimestamp(),
+      purgeAfter: Timestamp.fromMillis(Date.now() + 30 * 86400000),
+    });
+    members.filter((m) => m !== uid).forEach((m) => batch.update(db.doc(`users/${m}`), { coupleId: null }));
+    batch.delete(db.doc(`couples/${me.coupleId}/cycleShare/${uid}`));
+    await batch.commit();
+  }
+
+  const invites = await db.collection('invites').where('createdBy', '==', uid).get();
+  await Promise.all(invites.docs.map(async (inv) => {
+    const coupleId = inv.get('coupleId') as string;
+    await db.doc(`couples/${coupleId}`).delete().catch(() => undefined); // 아직 아무도 안 들어온 빈 커플 공간
+    await inv.ref.delete();
+  }));
+
+  await db.recursiveDelete(db.doc(`users/${uid}`)); // 프로필 + 생리 기록
+  await getAuth().deleteUser(uid);
+  return { ok: true };
+});
+
+/** 매일: 연결 해제 후 30일이 지난 커플 공간 완전 삭제 */
+export const purgeDissolved = onSchedule({ schedule: 'every day 04:00', timeZone: DEFAULT_TZ }, async () => {
+  const old = await db.collection('couples').where('purgeAfter', '<', Timestamp.now()).get();
+  for (const c of old.docs) await db.recursiveDelete(c.ref);
+  logger.info('purged couples', { count: old.size });
 });
 
 /* ---------------- 파트너 알림 ---------------- */

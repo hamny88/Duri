@@ -100,6 +100,10 @@ couples/{id}                     members, names, inviteCode, datingStart, weddin
 
 방해 금지 시간(기본 23시–7시)에는 기념일 당일 알림만 보내요.
 
+## 출시
+
+App Store 출시 절차는 [docs/app-store-release.md](docs/app-store-release.md), 개인정보처리방침 초안은 [docs/privacy-policy.md](docs/privacy-policy.md)에 있어요.
+
 ## 다음 단계
 
 - 애플·구글·카카오 로그인

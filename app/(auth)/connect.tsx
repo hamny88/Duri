@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Alert, Share, View } from 'react-native';
+import { Alert, Pressable, Share, View } from 'react-native';
 import { Card, Field, PopButton, Screen, Txt } from '@/components/ui';
 import { Heart } from '@/components/Doodles';
-import { createInvite, joinWithCode, signOut } from '@/lib/account';
+import { createInvite, deleteAccount, joinWithCode, signOut } from '@/lib/account';
 import { useSession } from '@/lib/session';
 import { FUNCTIONS_REGION } from '@/lib/firebase';
 import { colors } from '@/theme';
@@ -72,6 +72,18 @@ export default function Connect() {
       </Card>
 
       <PopButton label="로그아웃" tone="white" onPress={signOut} />
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          Alert.alert('회원 탈퇴', '계정과 내 정보가 바로 삭제되고 되돌릴 수 없어요. 탈퇴할까요?', [
+            { text: '취소' },
+            { text: '탈퇴하기', style: 'destructive', onPress: () => deleteAccount().catch(() => Alert.alert('탈퇴하지 못했어요', '잠시 후 다시 시도해 주세요.')) },
+          ])
+        }
+        style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Txt size={13} color={colors.sub}>회원 탈퇴</Txt>
+      </Pressable>
     </Screen>
   );
 }

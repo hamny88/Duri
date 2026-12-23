@@ -57,3 +57,10 @@ export async function leaveCouple(): Promise<void> {
   const fn = httpsCallable(functions, 'leaveCouple');
   await fn({});
 }
+
+/** 회원 탈퇴: 서버에서 데이터와 계정을 지운 뒤 로그아웃 */
+export async function deleteAccount(): Promise<void> {
+  const fn = httpsCallable(functions, 'deleteAccount');
+  await fn({});
+  await fbSignOut(auth).catch(() => undefined);
+}
