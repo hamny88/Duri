@@ -18,8 +18,9 @@ export default function Connect() {
     try {
       const res = await createInvite();
       setCode(res.code);
-    } catch (e) {
-      Alert.alert('초대 코드를 만들지 못했어요', '잠시 후 다시 시도해 주세요.');
+    } catch (e: any) {
+      // 원인을 알 수 있게 오류 코드를 같이 보여줘요 (예: functions/not-found = 서버 함수 미배포)
+      Alert.alert('초대 코드를 만들지 못했어요', `${explain(e?.code)}\n\n(${e?.code ?? 'unknown'})`);
     } finally {
       setBusy(false);
     }
@@ -36,7 +37,7 @@ export default function Connect() {
     try {
       await joinWithCode(input);
     } catch (e: any) {
-      Alert.alert('연결하지 못했어요', e?.message?.includes('not-found') ? '코드를 다시 확인해 주세요.' : '코드가 맞는지, 이미 연결된 코드가 아닌지 확인해 주세요.');
+      Alert.alert('연결하지 못했어요', `${e?.message || explain(e?.code)}\n\n(${e?.code ?? 'unknown'})`);
     } finally {
       setBusy(false);
     }
@@ -72,4 +73,20 @@ export default function Connect() {
       <PopButton label="로그아웃" tone="white" onPress={signOut} />
     </Screen>
   );
+}
+
+function explain(code?: string): string {
+  switch (code) {
+    case 'functions/not-found':
+      return '서버 함수를 찾지 못했어요. Cloud Functions가 배포됐는지, 지역(EXPO_PUBLIC_FUNCTIONS_REGION)이 맞는지 확인해 주세요.';
+    case 'functions/unauthenticated':
+      return '로그인이 풀렸어요. 다시 로그인해 주세요.';
+    case 'functions/internal':
+      return '서버에서 오류가 났어요. Firebase 콘솔의 Functions 로그를 확인해 주세요.';
+    case 'functions/unavailable':
+    case 'functions/deadline-exceeded':
+      return '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+    default:
+      return '잠시 후 다시 시도해 주세요.';
+  }
 }
