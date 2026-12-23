@@ -97,7 +97,8 @@ function randomCode(): string {
   return s;
 }
 
-export const createCouple = onCall(async (req) => {
+// 앱에서 부를 수 있게 공개 호출을 허용해요 (로그인 여부는 함수 안에서 확인)
+export const createCouple = onCall({ invoker: 'public' }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', '로그인이 필요해요.');
   const me = await getUser(uid);
@@ -126,7 +127,7 @@ export const createCouple = onCall(async (req) => {
   return { code, coupleId: coupleRef.id };
 });
 
-export const joinCouple = onCall<{ code?: string }>(async (req) => {
+export const joinCouple = onCall<{ code?: string }>({ invoker: 'public' }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', '로그인이 필요해요.');
   const code = String(req.data?.code ?? '').trim().toUpperCase();
@@ -157,7 +158,7 @@ export const joinCouple = onCall<{ code?: string }>(async (req) => {
 });
 
 /** 연결 해제: 두 사람 모두 공유 공간에서 빠지고, 30일 뒤 정리 대상이 돼요 */
-export const leaveCouple = onCall(async (req) => {
+export const leaveCouple = onCall({ invoker: 'public' }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', '로그인이 필요해요.');
   const me = await getUser(uid);
