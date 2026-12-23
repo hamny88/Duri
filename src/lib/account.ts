@@ -10,7 +10,12 @@ import type { UserProfile } from './types';
 
 export async function signUp(email: string, password: string, name: string, birthday?: string) {
   const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
-  await setDoc(doc(db, 'users', cred.user.uid), {
+  await createProfile(cred.user.uid, name, birthday);
+}
+
+/** 프로필 문서 만들기 (가입 직후, 또는 계정은 있는데 프로필이 없을 때) */
+export async function createProfile(uid: string, name: string, birthday?: string) {
+  await setDoc(doc(db, 'users', uid), {
     name: name.trim(),
     birthday: birthday || null,
     coupleId: null,
