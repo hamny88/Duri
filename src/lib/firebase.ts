@@ -31,4 +31,7 @@ try {
 }
 export const auth = authInstance;
 export const db = getFirestore(app);
-export const functions = getFunctions(app, process.env.EXPO_PUBLIC_FUNCTIONS_REGION || 'us-central1');
+// 서버 함수 지역은 Firestore(nam5)와 짝인 us-central1로 고정해요.
+// (.env 값이 캐시에 남아 예전 지역을 부르는 문제를 막기 위해 코드에 직접 적어요)
+export const FUNCTIONS_REGION = 'us-central1';
+export const functions = getFunctions(app, FUNCTIONS_REGION);

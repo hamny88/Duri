@@ -4,6 +4,7 @@ import { Card, Field, PopButton, Screen, Txt } from '@/components/ui';
 import { Heart } from '@/components/Doodles';
 import { createInvite, joinWithCode, signOut } from '@/lib/account';
 import { useSession } from '@/lib/session';
+import { FUNCTIONS_REGION } from '@/lib/firebase';
 import { colors } from '@/theme';
 
 /** 커플 연결: 초대 코드를 만들어 보내거나, 받은 코드를 입력 */
@@ -20,7 +21,7 @@ export default function Connect() {
       setCode(res.code);
     } catch (e: any) {
       // 원인을 알 수 있게 오류 코드를 같이 보여줘요 (예: functions/not-found = 서버 함수 미배포)
-      Alert.alert('초대 코드를 만들지 못했어요', `${explain(e?.code)}\n\n(${e?.code ?? 'unknown'})`);
+      Alert.alert('초대 코드를 만들지 못했어요', `${explain(e?.code)}\n\n(${e?.code ?? 'unknown'} · ${FUNCTIONS_REGION} · ${e?.message ?? ''})`);
     } finally {
       setBusy(false);
     }
