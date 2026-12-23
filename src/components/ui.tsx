@@ -1,5 +1,7 @@
 import React from 'react';
 import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -45,14 +47,17 @@ export function Screen({ children, scroll = true, footer }: { children: React.Re
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <DottedBackground />
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        {scroll ? (
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={[styles.content, { flex: 1 }]}>{children}</View>
-        )}
-        {footer}
+        {/* 키보드가 올라오면 화면 높이를 줄여서 아래 버튼까지 스크롤할 수 있게 해요 */}
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          {scroll ? (
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={[styles.content, { flex: 1 }]}>{children}</View>
+          )}
+          {footer}
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </View>
   );

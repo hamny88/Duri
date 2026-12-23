@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Card, Chip, Divider, Field, PopButton, Screen, Txt } from '@/components/ui';
 import { Heart, Icon } from '@/components/Doodles';
+import { DateField } from '@/components/DateField';
 import { db } from '@/lib/firebase';
 import { useCouple } from '@/lib/session';
 import { leaveCouple, signOut, updateProfile } from '@/lib/account';
@@ -73,8 +74,8 @@ export default function Settings() {
       <Card style={{ padding: 18, gap: 14 }}>
         <Txt display size={20}>우리 정보</Txt>
         <Field label="내 이름" value={name} onChangeText={setName} />
-        <Field label="사귄 날" value={dating} onChangeText={setDating} placeholder="2023-04-18" />
-        <Field label="결혼기념일" value={wedding} onChangeText={setWedding} placeholder="2026-01-12" />
+        <DateField label="사귄 날" value={dating} onChange={setDating} placeholder="2023-04-18" maximumDate={new Date()} />
+        <DateField label="결혼기념일" value={wedding} onChange={setWedding} placeholder="2026-01-12" />
         <PopButton label="저장" onPress={saveCouple} />
         <Txt size={12} color={colors.sub}>{`초대 코드: ${couple?.inviteCode ?? '-'}`}</Txt>
       </Card>
@@ -91,7 +92,7 @@ export default function Settings() {
           <Field label="컨디션 메모 (파트너에게 보여요)" value={memo} onChangeText={setMemo} onEndEditing={() => syncCycleShare(coupleId, uid, share, cycles, memo)} placeholder="예: 배가 좀 아파요" />
         )}
         <Divider />
-        <Field label="시작일 기록" value={cycleStart} onChangeText={setCycleStart} placeholder="2026-12-21" />
+        <DateField label="시작일 기록" value={cycleStart} onChange={setCycleStart} placeholder="2026-12-21" maximumDate={new Date()} />
         <PopButton label="기록하기" tone="white" onPress={recordCycle} />
         {cycles.slice(0, 3).map((c) => (
           <Txt key={c.id} size={13} color={colors.sub}>{`· ${koreanDate(c.start, true)} 시작`}</Txt>

@@ -3,6 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Chip, Field, PopButton, Screen, Txt } from '@/components/ui';
 import { CalendarFace, Icon } from '@/components/Doodles';
+import { DateField } from '@/components/DateField';
 import { useCouple } from '@/lib/session';
 import { addEvent } from '@/lib/data';
 import { today } from '@/lib/dates';
@@ -73,7 +74,7 @@ export default function NewEvent() {
       </View>
 
       <Field label="제목 (선택)" value={title} onChangeText={setTitle} placeholder={`예: 팀 ${category}`} />
-      <Field label="날짜" value={date} onChangeText={setDate} placeholder="2026-12-22" />
+      <DateField label="날짜" value={date} onChange={setDate} placeholder="2026-12-22" />
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ flex: 1 }}><Field label="시작" value={start} onChangeText={setStart} placeholder="19:00" /></View>
         <View style={{ flex: 1 }}><Field label="끝 (선택)" value={end} onChangeText={setEnd} placeholder="22:00" /></View>

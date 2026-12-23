@@ -32,6 +32,7 @@
 
 ```bash
 npm install                 # .npmrc의 legacy-peer-deps 설정이 함께 적용돼요
+npx expo install @react-native-community/datetimepicker   # 날짜 선택기
 npx expo install --fix      # 나머지 패키지를 SDK 58에 맞는 버전으로 정리 (꼭 실행)
 npx expo-doctor@latest      # 버전이 다 맞는지 확인
 cp .env.example .env        # 4번에서 복사한 값 채우기

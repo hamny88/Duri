@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { Card, Chip, PopButton, Screen, Txt } from '@/components/ui';
 import { Bell, Icon } from '@/components/Doodles';
 import { proposeVerb } from '@/components/DingdongCard';
+import { DateField } from '@/components/DateField';
 import { useCouple } from '@/lib/session';
 import { sendProposal } from '@/lib/data';
 import { addDays, parseYmd, today } from '@/lib/dates';
@@ -90,7 +91,7 @@ export default function Propose() {
         {[...WHEN, '직접 선택'].map((w) => <Chip key={w} label={w} selected={when === w} onPress={() => setWhen(w)} />)}
       </Group>
       {when === '직접 선택' && (
-        <TextInput value={customDate} onChangeText={setCustomDate} placeholder="2026-12-31" placeholderTextColor={colors.soft} accessibilityLabel="날짜" style={inputStyle} />
+        <DateField label="날짜" value={customDate} onChange={setCustomDate} placeholder="2026-12-31" minimumDate={new Date()} />
       )}
 
       <Group label="뭐 할까">
@@ -157,4 +158,3 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const inputStyle = { ...softCard, minHeight: 48, paddingHorizontal: 16, fontFamily: fonts.body, fontSize: 15, color: colors.ink } as const;

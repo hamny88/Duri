@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Card, Field, PopButton, Screen, Txt } from '@/components/ui';
+import { DateField } from '@/components/DateField';
 import { Couple, Heart } from '@/components/Doodles';
 import { signIn, signUp } from '@/lib/account';
 import { colors } from '@/theme';
@@ -47,7 +48,7 @@ export default function SignIn() {
         {mode === 'up' && <Field label="내 이름" value={name} onChangeText={setName} placeholder="예: 지연" />}
         <Field label="이메일" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
         <Field label="비밀번호" value={password} onChangeText={setPassword} secureTextEntry placeholder="6자 이상" />
-        {mode === 'up' && <Field label="생일 (선택)" value={birthday} onChangeText={setBirthday} placeholder="1995-03-08" />}
+        {mode === 'up' && <DateField label="생일 (선택)" value={birthday} onChange={setBirthday} maximumDate={new Date()} />}
         <PopButton label={mode === 'in' ? '로그인' : '가입하기'} onPress={submit} disabled={busy} />
       </Card>
       <Pressable accessibilityRole="button" onPress={() => setMode(mode === 'in' ? 'up' : 'in')} style={{ alignItems: 'center', minHeight: 44, justifyContent: 'center' }}>

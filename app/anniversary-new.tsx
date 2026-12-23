@@ -3,6 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Chip, Field, PopButton, Screen, Txt } from '@/components/ui';
 import { Gift, Icon } from '@/components/Doodles';
+import { DateField } from '@/components/DateField';
 import { useCouple } from '@/lib/session';
 import { addAnniversary } from '@/lib/data';
 import { colors } from '@/theme';
@@ -59,7 +60,7 @@ export default function NewAnniversary() {
       </View>
 
       <Field label="이름" value={name} onChangeText={setName} placeholder="예: 지연 생일, 장모님 생신" />
-      <Field label="날짜" value={date} onChangeText={setDate} placeholder="1995-03-08" />
+      <DateField label="날짜" value={date} onChange={setDate} />
       <Field label="메모 (선택)" value={note} onChangeText={setNote} placeholder="예: 처가" />
 
       <View style={{ gap: 8 }}>
