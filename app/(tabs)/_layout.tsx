@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import { Tabs } from 'expo-router';
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { Tabs, usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Doodles';
 import { Txt } from '@/components/ui';
@@ -15,9 +14,26 @@ const TABS: Record<string, { label: string; icon: React.ComponentProps<typeof Ic
   anniversaries: { label: '기념일', icon: 'gift' },
 };
 
-/** 선택된 탭만 분홍 알약으로 톡 튀어나오는 하단 탭 */
-function CozyTabBar({ state, navigation }: BottomTabBarProps) {
+const ORDER = ['index', 'calendar', 'shopping', 'dates', 'anniversaries'] as const;
+const PATH: Record<(typeof ORDER)[number], string> = {
+  index: '/',
+  calendar: '/calendar',
+  shopping: '/shopping',
+  dates: '/dates',
+  anniversaries: '/anniversaries',
+};
+
+/**
+ * 선택된 탭만 분홍 알약으로 톡 튀어나오는 하단 탭.
+ * 버전마다 탭바에 넘어오는 navigation 객체가 달라 오류가 났어서,
+ * expo-router의 router/pathname만으로 이동과 선택 상태를 처리해요.
+ */
+function CozyTabBar() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const pathname = usePathname();
+  const current = ORDER.find((n) => n !== 'index' && pathname.startsWith(PATH[n])) ?? 'index';
+
   return (
     <View
       style={{
@@ -31,19 +47,17 @@ function CozyTabBar({ state, navigation }: BottomTabBarProps) {
         backgroundColor: colors.tabBg,
       }}
     >
-      {state.routes.map((route, i) => {
-        const tab = TABS[route.name];
-        if (!tab) return null;
-        const focused = state.index === i;
+      {ORDER.map((name) => {
+        const tab = TABS[name];
+        const focused = current === name;
         return (
           <Pressable
-            key={route.key}
+            key={name}
             accessibilityRole="tab"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={tab.label}
             onPress={() => {
-              const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+              if (!focused) router.navigate(PATH[name] as never);
             }}
             style={[
               { flex: focused ? 1.3 : 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 16 },
@@ -61,7 +75,7 @@ function CozyTabBar({ state, navigation }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <CozyTabBar {...props} />}>
+    <Tabs screenOptions={{ headerShown: false }} tabBar={() => <CozyTabBar />}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="calendar" />
       <Tabs.Screen name="shopping" />
