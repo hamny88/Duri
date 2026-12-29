@@ -126,7 +126,7 @@ export default function Home() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
                   <Tag label={e.category} color={categoryColor[e.category]} />
                   <View style={{ flex: 1 }}>
-                    <Txt weight="medium">{`${mine ? myName : partnerName} · ${e.startTime ?? '하루 종일'}`}</Txt>
+                    <Txt weight="medium">{`${mine ? myName : partnerName} · ${e.startTime ? `${e.startTime}${e.endTime ? ` – ${e.endTime}` : ''}` : '하루 종일'}`}</Txt>
                     <Txt size={12} color={colors.sub}>{e.returnAt ? `${e.returnAt}쯤 귀가 예정` : e.title}</Txt>
                   </View>
                   {seen && <Txt size={12} color={colors.sub}>확인함</Txt>}
