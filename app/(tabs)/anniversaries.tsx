@@ -65,7 +65,7 @@ export default function Anniversaries() {
             <Txt display size={22}>{`${daysTogether(couple.datingStart).toLocaleString()}일`}</Txt>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Txt size={12} color={colors.sub}>{`다음 주년 · ${dDayLabel(nextYear.date)}`}</Txt>
+            <Txt size={12} color={colors.sub}>{`다음 기념일까지 ${dDayLabel(nextYear.date)}`}</Txt>
             <Txt display size={15}>{`${nextYear.years}주년 · ${shortDate(nextYear.date)}`}</Txt>
           </View>
         </Card>
