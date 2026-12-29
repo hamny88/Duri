@@ -46,11 +46,10 @@ export function daysTogether(start: string, base = today()): number {
   return diffDays(start, base) + 1;
 }
 
-/** 다음 100일 단위 마일스톤 */
-export function nextMilestone(start: string, base = today()): { days: number; date: string } {
-  const now = daysTogether(start, base);
-  const days = Math.ceil((now + 1) / 100) * 100;
-  return { days, date: addDays(start, days - 1) };
+/** 다음 주년: 사귄 날로부터 돌아오는 N주년과 그 날짜 (오늘이 주년이면 오늘) */
+export function nextYearAnniversary(start: string, base = today()): { years: number; date: string } {
+  const date = nextOccurrence(start, true, base);
+  return { years: Number(date.slice(0, 4)) - Number(start.slice(0, 4)), date };
 }
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];

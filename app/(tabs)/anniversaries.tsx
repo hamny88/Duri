@@ -5,7 +5,7 @@ import { Card, Divider, Empty, Header, PopButton, RoundButton, Screen, Txt } fro
 import { Couple, Gift, Heart, Icon } from '@/components/Doodles';
 import { useCouple } from '@/lib/session';
 import { deleteAnniversary, useAnniversaries } from '@/lib/data';
-import { dDayLabel, daysTogether, koreanDate, nextMilestone, nextOccurrence, shortDate, today } from '@/lib/dates';
+import { dDayLabel, daysTogether, koreanDate, nextOccurrence, nextYearAnniversary, shortDate, today } from '@/lib/dates';
 import { colors } from '@/theme';
 
 export default function Anniversaries() {
@@ -25,7 +25,7 @@ export default function Anniversaries() {
 
   const hero = list[0];
   const rest = list.slice(1);
-  const milestone = couple?.datingStart ? nextMilestone(couple.datingStart) : null;
+  const nextYear = couple?.datingStart ? nextYearAnniversary(couple.datingStart) : null;
 
   return (
     <Screen>
@@ -57,7 +57,7 @@ export default function Anniversaries() {
         </Card>
       )}
 
-      {couple?.datingStart && milestone && (
+      {couple?.datingStart && nextYear && nextYear.years > 0 && (
         <Card variant="yellow" style={{ paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Heart size={30} />
           <View style={{ flex: 1 }}>
@@ -65,8 +65,8 @@ export default function Anniversaries() {
             <Txt display size={22}>{`${daysTogether(couple.datingStart).toLocaleString()}일`}</Txt>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
-            <Txt size={12} color={colors.sub}>다음 마일스톤</Txt>
-            <Txt display size={15}>{`${milestone.days.toLocaleString()}일 · ${shortDate(milestone.date)}`}</Txt>
+            <Txt size={12} color={colors.sub}>{`다음 주년 · ${dDayLabel(nextYear.date)}`}</Txt>
+            <Txt display size={15}>{`${nextYear.years}주년 · ${shortDate(nextYear.date)}`}</Txt>
           </View>
         </Card>
       )}
