@@ -3,7 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Card, CheckBox, Divider, Empty, RoundButton, Screen, SectionTitle, Tag, Txt } from '@/components/ui';
 import { Basket, Couple, Heart, Sun } from '@/components/Doodles';
-import { DingdongCard } from '@/components/DingdongCard';
+import { DingdongCard, DingdongWaitingCard } from '@/components/DingdongCard';
 import { useCouple } from '@/lib/session';
 import {
   chooseOption,
@@ -37,7 +37,13 @@ export default function Home() {
   }, [coupleId]);
 
   // 내가 답해야 하는 띵동 (파트너가 보낸, 아직 대기 중, 기한 안)
-  const incoming = proposals.find((p) => p.status === 'pending' && p.proposerId !== uid && new Date(p.deadline) > new Date());
+  // 대기 중이고 기한이 남은 띵동만, 먼저 온 순서로 (proposals는 최신순이라 뒤집어요)
+  const now = new Date();
+  const live = proposals.filter((p) => p.status === 'pending' && new Date(p.deadline) > now).slice().reverse();
+  const incomingAll = live.filter((p) => p.proposerId !== uid);
+  const outgoingAll = live.filter((p) => p.proposerId === uid);
+  const incoming = incomingAll[0];
+  const outgoing = outgoingAll[0];
 
   // 가장 가까운 기념일 (결혼기념일 포함)
   const nextAnniv = useMemo(() => {
@@ -83,7 +89,8 @@ export default function Home() {
         </Txt>
       </View>
 
-      {incoming && <DingdongCard proposal={incoming} proposerName={partnerName} onChoose={choose} busy={busy} />}
+      {incoming && <DingdongCard proposal={incoming} proposerName={partnerName} onChoose={choose} busy={busy} count={incomingAll.length} />}
+      {outgoing && <DingdongWaitingCard proposal={outgoing} partnerName={partnerName} count={outgoingAll.length} />}
 
       <Card variant="blue" style={{ padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Couple width={92} />

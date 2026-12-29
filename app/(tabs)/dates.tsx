@@ -13,7 +13,7 @@ const STATUS: Record<DateProposal['status'], { label: string; color: string }> =
   pending: { label: '기다리는 중', color: colors.yellowLight },
   chosen: { label: '확정', color: colors.mint },
   countered: { label: '다른 거 제안', color: colors.blue },
-  expired: { label: '만료', color: colors.beige },
+  expired: { label: '응답 시간 지남', color: colors.beige },
 };
 
 /** 데이트 탭: 띵동! 보내기 + 지난 제안·데이트 로그 */

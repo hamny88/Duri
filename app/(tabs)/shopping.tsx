@@ -18,7 +18,7 @@ export default function Shopping() {
     if (coupleId) ensureDefaultList(coupleId).catch(() => undefined);
   }, [coupleId]);
   useEffect(() => {
-    if (!listId && lists[0]) setListId(lists[0].id);
+    if (lists[0] && (!listId || !lists.some((l) => l.id === listId))) setListId(lists[0].id);
   }, [lists, listId]);
 
   const open = items.filter((i) => !i.done);

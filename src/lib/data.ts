@@ -77,9 +77,28 @@ export function useItems(coupleId: string, listId: string | null) {
   return useCollection<ShoppingItem>(coupleId, 'items', listId ? [where('listId', '==', listId), orderBy('createdAt')] : [orderBy('createdAt')], [listId]);
 }
 
+/**
+ * 기본 목록을 보장해요. 홈과 장보기 탭이 동시에 불러도 하나만 생기도록 고정 ID('default')를 써요.
+ * 예전 버전에서 같은 이름 목록이 두 개 생겼다면, 항목을 하나로 모으고 나머지를 지워요.
+ */
 export async function ensureDefaultList(coupleId: string): Promise<void> {
-  const snap = await getDocs(query(col(coupleId, 'lists'), limit(1)));
-  if (snap.empty) await addDoc(col(coupleId, 'lists'), { name: '이번 주 장보기', order: 0 });
+  const snap = await getDocs(col(coupleId, 'lists'));
+  if (snap.empty) {
+    await setDoc(doc(db, 'couples', coupleId, 'lists', 'default'), { name: '이번 주 장보기', order: 0 });
+    return;
+  }
+  const byName = new Map<string, string[]>();
+  snap.docs.forEach((d) => byName.set(d.get('name'), [...(byName.get(d.get('name')) ?? []), d.id]));
+  for (const ids of byName.values()) {
+    if (ids.length < 2) continue;
+    // 두 기기가 같은 결과를 내도록 정렬해서 첫 번째를 남겨요
+    const [keep, ...dupes] = [...ids].sort();
+    for (const id of dupes) {
+      const items = await getDocs(query(col(coupleId, 'items'), where('listId', '==', id)));
+      await Promise.all(items.docs.map((it) => updateDoc(it.ref, { listId: keep })));
+      await deleteDoc(doc(db, 'couples', coupleId, 'lists', id));
+    }
+  }
 }
 
 export async function addList(coupleId: string, name: string, order: number) {
