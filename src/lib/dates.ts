@@ -52,6 +52,18 @@ export function nextYearAnniversary(start: string, base = today()): { years: num
   return { years: Number(date.slice(0, 4)) - Number(start.slice(0, 4)), date };
 }
 
+/** 기간 [from, to] 안에 들어오는 기념일 날짜들 (매년 반복이면 해마다) */
+export function occurrencesInRange(date: string, yearly: boolean, from: string, to: string): string[] {
+  if (!yearly) return date >= from && date <= to ? [date] : [];
+  const out: string[] = [];
+  const md = date.slice(5);
+  for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) {
+    const d = `${y}-${md}`;
+    if (d >= from && d <= to && d >= date) out.push(d);
+  }
+  return out;
+}
+
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export function koreanDate(s: string, withYear = false): string {

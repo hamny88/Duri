@@ -2,10 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Alert, Pressable, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Card, Chip, Divider, Empty, PopButton, Screen, Tag, Txt } from '@/components/ui';
-import { CalendarFace, Icon } from '@/components/Doodles';
+import { CalendarFace, Heart, Icon } from '@/components/Doodles';
 import { useCouple } from '@/lib/session';
-import { deleteEvent, inRange, reactToEvent, useEvents, useSharedCycles } from '@/lib/data';
-import { addDays, koreanDate, monthGrid, parseYmd, today, ymd } from '@/lib/dates';
+import { deleteEvent, inRange, reactToEvent, useAnniversaries, useEvents, useSharedCycles } from '@/lib/data';
+import { addDays, koreanDate, monthGrid, occurrencesInRange, parseYmd, today, ymd } from '@/lib/dates';
 import { categoryColor, colors, fonts, pop } from '@/theme';
 import type { CalendarEvent } from '@/lib/types';
 
@@ -13,7 +13,7 @@ const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
 export default function CalendarScreen() {
   const router = useRouter();
-  const { uid, coupleId, myName, partnerId, partnerName } = useCouple();
+  const { uid, coupleId, couple, myName, partnerId, partnerName } = useCouple();
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return { y: d.getFullYear(), m: d.getMonth() };
@@ -24,6 +24,23 @@ export default function CalendarScreen() {
   const from = mode === 'month' ? ymd(new Date(cursor.y, cursor.m, 1)) : weekStart(selected);
   const to = mode === 'month' ? ymd(new Date(cursor.y, cursor.m + 1, 0)) : addDays(weekStart(selected), 6);
   const { data: events } = useEvents(coupleId, uid, from, to);
+  const { data: annivList } = useAnniversaries(coupleId, uid);
+
+  // 기념일을 날짜별로 (내가 추가한 기념일 + 결혼기념일 + 사귄 날 주년)
+  const annivByDate = useMemo(() => {
+    const all = annivList.map((a) => ({ name: a.name, date: a.date, yearly: a.yearly, secret: !!a.hiddenFrom, years: false }));
+    if (couple?.weddingDate) all.push({ name: '결혼기념일', date: couple.weddingDate, yearly: true, secret: false, years: true });
+    if (couple?.datingStart) all.push({ name: '사귄 날', date: couple.datingStart, yearly: true, secret: false, years: true });
+    const m: Record<string, { label: string; secret: boolean }[]> = {};
+    all.forEach((a) =>
+      occurrencesInRange(a.date, a.yearly, from, to).forEach((d) => {
+        const n = Number(d.slice(0, 4)) - Number(a.date.slice(0, 4));
+        const label = a.years && n > 0 ? `${a.name.replace(' 날', '')} ${n}주년` : a.name;
+        (m[d] ||= []).push({ label, secret: a.secret });
+      }),
+    );
+    return m;
+  }, [annivList, couple?.weddingDate, couple?.datingStart, from, to]);
   // 공유를 켠 사람의 예정일만 들어 있어요 (공유 안 함이면 문서 자체가 없음)
   const cycles = useSharedCycles(coupleId).data;
 
@@ -52,6 +69,7 @@ export default function CalendarScreen() {
 
   const isPeriod = (date: string) => cycles.some((c) => inRange(date, c.nextStart, c.nextEnd));
   const dayEvents = byDate[selected] ?? [];
+  const dayAnnivs = annivByDate[selected] ?? [];
 
   return (
     <View style={{ flex: 1 }}>
@@ -91,6 +109,7 @@ export default function CalendarScreen() {
                     events={byDate[date] ?? []}
                     uid={uid}
                     period={isPeriod(date)}
+                    anniversary={!!annivByDate[date]}
                     onPress={() => setSelected(date)}
                   />
                 )}
@@ -103,6 +122,10 @@ export default function CalendarScreen() {
           <Legend dot={{ backgroundColor: colors.brown }} label={myName} />
           <Legend dot={{ borderWidth: 1.6, borderColor: colors.brown }} label={partnerName} />
           <Legend dot={{ backgroundColor: '#FF9FB5', borderWidth: 1.2, borderColor: colors.brown }} label="함께" />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Heart size={11} />
+            <Txt size={12} color={colors.sub}>기념일</Txt>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <View style={{ width: 14, borderBottomWidth: 2, borderStyle: 'dashed', borderColor: colors.sub }} />
             <Txt size={12} color={colors.sub}>그날 (공유 시)</Txt>
@@ -112,7 +135,18 @@ export default function CalendarScreen() {
         <View style={{ gap: 10 }}>
           <Txt display size={20}>{koreanDate(selected)}</Txt>
           <Card style={{ paddingHorizontal: 16, paddingVertical: 4 }}>
-            {dayEvents.length === 0 && <Empty text="일정이 없어요" />}
+            {dayAnnivs.map((a, i) => (
+              <View key={`a${i}`}>
+                {i > 0 && <Divider />}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 }}>
+                  <Tag label="기념일" color={colors.pink} />
+                  <Txt weight="medium" style={{ flex: 1 }}>{a.label}</Txt>
+                  {a.secret && <Txt size={12} color={colors.sub}>몰래 준비</Txt>}
+                </View>
+              </View>
+            ))}
+            {dayAnnivs.length > 0 && dayEvents.length > 0 && <Divider />}
+            {dayEvents.length === 0 && dayAnnivs.length === 0 && <Empty text="일정이 없어요" />}
             {dayEvents.map((e, i) => (
               <View key={e.id}>
                 {i > 0 && <Divider />}
@@ -146,7 +180,7 @@ function Legend({ dot, label }: { dot: object; label: string }) {
   );
 }
 
-function DayCell({ date, selected, isToday, sunday, events, uid, period, onPress }: { date: string; selected: boolean; isToday: boolean; sunday: boolean; events: CalendarEvent[]; uid: string; period: boolean; onPress: () => void }) {
+function DayCell({ date, selected, isToday, sunday, events, uid, period, anniversary, onPress }: { date: string; selected: boolean; isToday: boolean; sunday: boolean; events: CalendarEvent[]; uid: string; period: boolean; anniversary: boolean; onPress: () => void }) {
   const kinds = new Set(events.map((e) => (e.category === '데이트' ? 'a' : e.authorId === uid ? 'i' : 'o')));
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${koreanDate(date)} 일정 ${events.length}개`} accessibilityState={{ selected }} onPress={onPress} style={{ flex: 1, alignItems: 'center', paddingTop: 3, gap: 3 }}>
@@ -164,6 +198,11 @@ function DayCell({ date, selected, isToday, sunday, events, uid, period, onPress
         {kinds.has('o') && <View style={{ width: 7, height: 7, borderRadius: 4, borderWidth: 1.6, borderColor: colors.brown }} />}
         {kinds.has('a') && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#FF9FB5', borderWidth: 1.2, borderColor: colors.brown }} />}
       </View>
+      {anniversary && (
+        <View style={{ position: 'absolute', top: 0, right: 2 }} accessibilityLabel="기념일">
+          <Heart size={12} />
+        </View>
+      )}
       {period && <View style={{ position: 'absolute', bottom: 0, left: 6, right: 6, borderBottomWidth: 2, borderStyle: 'dashed', borderColor: colors.sub }} />}
     </Pressable>
   );
